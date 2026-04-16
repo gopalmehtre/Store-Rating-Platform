@@ -1,4 +1,4 @@
-# Roxiler Store Rating System
+# Store Rating System
 
 A fullstack web application for managing stores and user ratings, featuring role-based dashboards for Admin, User, and Owner. Built with Node.js, Express, PostgreSQL (backend), and React, Vite, Tailwind CSS (frontend).
 
@@ -9,7 +9,6 @@ A fullstack web application for managing stores and user ratings, featuring role
 - [Architecture](#architecture)
 - [Prerequisites](#prerequisites)
 - [Setup & Installation](#setup--installation)
-- [Environment Variables](#environment-variables)
 - [Running the Application](#running-the-application)
 - [Project Structure](#project-structure)
 - [API Overview](#api-overview)
@@ -24,7 +23,7 @@ A fullstack web application for managing stores and user ratings, featuring role
 - Role-based access: Admin, User, Owner
 - Store management and ratings
 - Responsive dashboards for each role
-- PostgreSQL database with Docker support
+- PostgreSQL database (Hosted on Render)
 - Modern UI with React, Vite, and Tailwind CSS
 
 ---
@@ -32,7 +31,7 @@ A fullstack web application for managing stores and user ratings, featuring role
 ## Architecture
 - **Backend:** Node.js, Express, PostgreSQL
 - **Frontend:** React, Vite, Tailwind CSS
-- **Database:** PostgreSQL (with Docker Compose)
+- **Database:** PostgreSQL (Hosted on Render)
 - **API:** RESTful endpoints for authentication, user, admin, and owner operations
 
 ---
@@ -40,7 +39,7 @@ A fullstack web application for managing stores and user ratings, featuring role
 ## Prerequisites
 - [Node.js](https://nodejs.org/) (v18+ recommended)
 - [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/)
-- [Docker & Docker Compose](https://docs.docker.com/get-docker/) (for easy DB setup)
+- A free PostgreSQL database on [Render](https://render.com/) or a similar cloud provider
 
 ---
 
@@ -48,20 +47,30 @@ A fullstack web application for managing stores and user ratings, featuring role
 
 ### 1. Clone the Repository
 ```sh
-git clone <repo-url>
-cd Roxiler system
+git clone https://github.com/gopalmehtre/Store-Rating-Platform.git
+cd Store-Rating-Platform
 ```
 
-### 2. Start PostgreSQL with Docker
-```sh
-docker-compose up -d
-```
-- This will start PostgreSQL and pgAdmin, and initialize the schema from `backend/src/config/init.sql`.
-- pgAdmin: [http://localhost:5050](http://localhost:5050) (default: admin@store.com / admin123)
+### 2. Set Up PostgreSQL Database
+1. Create a free PostgreSQL database on [Render](https://render.com/).
+2. Under your Render database settings, find the **External Database URL** and credentials (Hostname, Port, Database Name, User, Password).
+3. **Important:** In Render's Access Control settings, ensure you click **Add My IP** to allow your local machine to connect.
+4. Run the SQL initialization script found in `backend/src/config/init.sql` on your Render database (using Render's built-in SQL shell or pgAdmin) to create tables and seed mock data.
 
 ### 3. Configure Environment Variables
-- Copy `.env.example` to `.env` in `backend/` and set DB credentials if needed.
-- Default DB config matches Docker Compose setup.
+Create a `.env` file in the `backend/` directory based on your Render database:
+```env
+PORT=5000
+NODE_ENV=development
+JWT_SECRET=your_super_secret_key_here
+
+# Render PostgreSQL Database Configuration
+DB_HOST=your_external_render_hostname
+DB_PORT=5432
+DB_NAME=your_database_name
+DB_USER=your_database_user
+DB_PASSWORD=your_database_password
+```
 
 ### 4. Install Dependencies
 #### Backend
@@ -99,14 +108,14 @@ npm run dev
 ## Project Structure
 
 ```
-Roxiler system/
+Store-Rating-Platform/
 │
 ├── backend/
 │   ├── src/
 │   │   ├── app.js           # Express app setup
 │   │   ├── server.js        # Server entry, DB check
 │   │   ├── config/
-│   │   │   ├── db.js        # PostgreSQL connection
+│   │   │   ├── db.js        # PostgreSQL connection (SSL enabled for Render)
 │   │   │   └── init.sql     # DB schema
 │   │   ├── controllers/     # Route handlers (admin, auth, owner, user)
 │   │   ├── middlewares/     # Auth & role middlewares
@@ -125,28 +134,7 @@ Roxiler system/
 │   ├── public/              # Static assets
 │   └── package.json
 │
-├── docker-compose.yml       # DB & pgAdmin setup
 └── Readme.md
-```
-
----
-
-## Environment Variables
-
-### Backend (`backend/.env`)
-```
-PORT=5000
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=store_rating_db
-DB_USER=postgres
-DB_PASSWORD=postgres
-JWT_SECRET=your-secret-key
-```
-
-### Frontend (`frontend/.env`)
-```
-VITE_API_URL=http://localhost:5000/api
 ```
 
 ---
@@ -179,13 +167,12 @@ All protected routes require JWT in `Authorization: Bearer <token>` header.
 ---
 
 ## Troubleshooting
-- Ensure Docker containers are running for DB
-- Check `.env` files for correct config
-- Use `docker-compose logs` for DB errors
-- For frontend issues, check browser console and Vite logs
+- Ensure your IP is whitelisted in Render if you are getting `ECONNRESET` or connection timeouts.
+- Ensure you use Render's **External Database Hostname** for local development.
+- Check backend console logs to ensure the database connected successfully.
 
 ---
 
 ## Author
 Gopal Mehtre.
--(This project is an assesment for Roxiler Systems).
+(This project is an assesment for Roxiler Systems).
